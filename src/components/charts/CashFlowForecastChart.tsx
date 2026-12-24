@@ -1,59 +1,138 @@
+import { useMemo, useState } from 'react'
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  Legend,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
+import { AlertTriangle, Calendar, TrendingDown, TrendingUp } from 'lucide-react'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { formatBRL } from '@/lib/money'
-import type { CashFlowForecastData } from '@/utils/cashFlowForecast'
+import { Button } from '@/components/ui/button'
+import { formatCompactCurrency, formatCurrency } from '@/utils/formatCurrency'
+import type { CashFlowForecastResult } from '@/utils/cashFlowForecast'
 
 interface CashFlowForecastChartProps {
-  data: CashFlowForecastData[]
+  forecast: CashFlowForecastResult
 }
 
-export function CashFlowForecastChart({ data }: CashFlowForecastChartProps) {
+type HorizonOption = 30 | 60 | 90
+
+export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) {
+  const [selectedHorizon, setSelectedHorizon] = useState<HorizonOption>(90)
+
+  const chartData = useMemo(
+    () => forecast.points.slice(0, selectedHorizon + 1),
+    [forecast.points, selectedHorizon],
+  )
+
+  const horizonSummaries = [
+    { label: '30 dias', summary: forecast.horizons.days30 },
+    { label: '60 dias', summary: forecast.horizons.days60 },
+    { label: '90 dias', summary: forecast.horizons.days90 },
+  ]
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Previsão de Fluxo de Caixa</CardTitle>
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Calendar className="size-4 text-primary" />
+            Previsão de Fluxo de Caixa
+          </CardTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Projeção baseada no saldo atual, recorrências ativas e parcelas futuras
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {([30, 60, 90] as const).map((days) => (
+            <Button
+              key={days}
+              type="button"
+              size="sm"
+              variant={selectedHorizon === days ? 'default' : 'outline'}
+              onClick={() => setSelectedHorizon(days)}
+              className="h-8 px-3 text-xs"
+            >
+              {days}d
+            </Button>
+          ))}
+        </div>
       </CardHeader>
-      <CardContent>
-        <div className="h-80">
+
+      <CardContent className="space-y-4">
+        {forecast.hasNegativeBalance && forecast.alerts.length > 0 && (
+          <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <div>
+              <p className="font-semibold">Alerta de saldo negativo projetado</p>
+              <p className="text-xs opacity-90">{forecast.alerts[0].message}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {horizonSummaries.map(({ label, summary }) => {
+            const isPositive = summary.projectedBalance >= 0
+            return (
+              <div
+                key={label}
+                className="rounded-xl border border-border/70 bg-surface-subtle p-3.5"
+              >
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Em {label}</span>
+                  {summary.netChange >= 0 ? (
+                    <TrendingUp className="size-3.5 text-income" />
+                  ) : (
+                    <TrendingDown className="size-3.5 text-expense" />
+                  )}
+                </div>
+                <p
+                  className={`mt-1 text-base font-bold tabular-nums ${
+                    isPositive ? 'text-foreground' : 'text-destructive'
+                  }`}
+                >
+                  {formatCurrency(summary.projectedBalance)}
+                </p>
+                <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                  +{formatCompactCurrency(summary.totalIncome)} / -
+                  {formatCompactCurrency(summary.totalExpenses)}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data}>
+            <AreaChart data={chartData}>
               <defs>
-                <linearGradient id="color-receitas" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--income)" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="var(--income)" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="color-despesas" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--expense)" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="var(--expense)" stopOpacity={0} />
+                <linearGradient id="cashFlowBalanceGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
               <XAxis
-                dataKey="month"
+                dataKey="label"
                 axisLine={false}
                 tickLine={false}
+                minTickGap={24}
                 tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
-                tickFormatter={(value) => formatBRL(Number(value))}
+                tickFormatter={(value) => formatCompactCurrency(Number(value))}
               />
               <Tooltip
-                formatter={(value) => [typeof value === 'number' ? formatBRL(value) : '', '']}
+                formatter={(value) => [formatCurrency(Number(value)), 'Saldo projetado']}
+                labelFormatter={(label) => `Data: ${label}`}
                 contentStyle={{
                   backgroundColor: 'var(--card)',
                   borderColor: 'var(--border)',
@@ -62,76 +141,16 @@ export function CashFlowForecastChart({ data }: CashFlowForecastChartProps) {
                   color: 'var(--foreground)',
                 }}
               />
-              <Legend
-                iconType="circle"
-                wrapperStyle={{ fontSize: '12px', paddingTop: '12px' }}
-              />
+              <ReferenceLine y={0} stroke="var(--expense)" strokeDasharray="4 4" />
               <Area
                 type="monotone"
-                dataKey="receitas"
-                name="Receitas"
-                stroke="var(--income)"
+                dataKey="balance"
+                name="Saldo projetado"
+                stroke="var(--primary)"
                 strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#color-receitas)"
-              />
-              <Area
-                type="monotone"
-                dataKey="despesas"
-                name="Despesas"
-                stroke="var(--expense)"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#color-despesas)"
+                fill="url(#cashFlowBalanceGradient)"
               />
             </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-export function CashFlowForecastBarChart({ data }: CashFlowForecastChartProps) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Previsão Mensal — Receitas vs Despesas</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="h-80">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} barGap={6}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis
-                dataKey="month"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
-                tickFormatter={(value) => formatBRL(Number(value))}
-              />
-              <Tooltip
-                formatter={(value) => formatBRL(Number(value))}
-                contentStyle={{
-                  backgroundColor: 'var(--card)',
-                  borderColor: 'var(--border)',
-                  borderRadius: '12px',
-                  boxShadow: 'var(--shadow-elevated)',
-                  color: 'var(--foreground)',
-                }}
-              />
-              <Legend
-                iconType="circle"
-                wrapperStyle={{ fontSize: '12px', paddingTop: '12px' }}
-              />
-              <Bar dataKey="receitas" name="Receitas" fill="var(--income)" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="despesas" name="Despesas" fill="var(--expense)" radius={[6, 6, 0, 0]} />
-            </BarChart>
           </ResponsiveContainer>
         </div>
       </CardContent>

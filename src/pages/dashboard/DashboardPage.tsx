@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { ArrowDownLeft, ArrowUpRight, TrendingUp, Wallet } from 'lucide-react'
 
+import { CashFlowForecastChart } from '@/components/charts/CashFlowForecastChart'
 import { ExpensesByCategoryChart } from '@/components/charts/ExpensesByCategoryChart'
 import { MonthlyEvolutionChart } from '@/components/charts/MonthlyEvolutionChart'
 import { NewTransactionModal } from '@/components/common/NewTransactionModal'
@@ -12,14 +13,32 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/progress'
 import { Plus } from 'lucide-react'
+import { useAccounts } from '@/hooks/useAccounts'
 import { useDashboard } from '@/hooks/useDashboard'
+import { useInstallments } from '@/hooks/useInstallments'
+import { useRecurrences } from '@/hooks/useRecurrences'
+import { calculateCashFlowForecast } from '@/utils/cashFlowForecast'
 import { formatCurrency } from '@/utils/formatCurrency'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 export function DashboardPage() {
   const { data, isLoading } = useDashboard()
+  const { data: accounts = [] } = useAccounts()
+  const { data: recurrences = [] } = useRecurrences()
+  const { data: installments = [] } = useInstallments()
   const currentMonth = format(new Date(), "MMMM 'de' yyyy", { locale: ptBR })
   const [showNewTransaction, setShowNewTransaction] = useState(false)
+
+  const cashFlowForecast = useMemo(
+    () =>
+      calculateCashFlowForecast({
+        accounts,
+        recurrences,
+        installments,
+        horizonDays: 90,
+      }),
+    [accounts, recurrences, installments],
+  )
 
   const expense = data?.monthlyExpenses ?? 0
   const income = data?.monthlyIncome ?? 0
@@ -124,6 +143,9 @@ export function DashboardPage() {
               <ExpensesByCategoryChart data={data.expensesByCategory} />
               <MonthlyEvolutionChart data={data.monthlyEvolution} />
             </div>
+
+            {/* Cash Flow Forecast */}
+            <CashFlowForecastChart forecast={cashFlowForecast} />
 
             {/* Transactions List */}
             <TransactionList transactions={data.recentTransactions} />
