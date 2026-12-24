@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Wallet } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -31,13 +31,13 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <Card className="w-full max-w-sm border-0 shadow-lg">
+    <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-background via-background to-accent/40 px-4 py-8">
+      <Card className="w-full max-w-sm shadow-elevated">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-2xl">
-            💰
+          <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md shadow-primary/25">
+            <Wallet className="size-7" />
           </div>
-          <CardTitle className="text-2xl">Finanças</CardTitle>
+          <CardTitle className="text-2xl font-bold">Quebra Galho</CardTitle>
           <p className="text-sm text-muted-foreground">Entre para controlar suas contas</p>
         </CardHeader>
         <CardContent>

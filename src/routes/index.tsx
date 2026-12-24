@@ -16,6 +16,7 @@ import { BudgetsPage } from '@/pages/budgets/BudgetsPage'
 import { GoalsPage } from '@/pages/goals/GoalsPage'
 import { ReportsPage } from '@/pages/reports/ReportsPage'
 import { InstallmentsPage } from '@/pages/installments/InstallmentsPage'
+import { CashFlowForecastPage } from '@/pages/forecast/CashFlowForecastPage'
 
 export function AppRoutes() {
   return (
@@ -41,6 +42,7 @@ export function AppRoutes() {
         <Route path={ROUTES.GOALS} element={<GoalsPage />} />
         <Route path={ROUTES.REPORTS} element={<ReportsPage />} />
         <Route path={ROUTES.INSTALLMENTS} element={<InstallmentsPage />} />
+        <Route path={ROUTES.FORECAST} element={<CashFlowForecastPage />} />
         <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
       </Route>
 

@@ -49,9 +49,11 @@ export function ExpensesByCategoryChart({ data }: ExpensesByCategoryChartProps) 
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value))}
                 contentStyle={{
+                  backgroundColor: 'var(--card)',
+                  borderColor: 'var(--border)',
                   borderRadius: '12px',
-                  border: 'none',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  boxShadow: 'var(--shadow-elevated)',
+                  color: 'var(--foreground)',
                 }}
               />
             </PieChart>

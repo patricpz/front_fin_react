@@ -21,14 +21,15 @@ export function MobileLayout({ children }: MobileLayoutProps) {
     <div
       className={cn(
         'min-h-dvh bg-background',
-        isForcedMobileOnDesktop && 'flex min-h-screen items-center justify-center bg-muted/40 p-4',
+        isForcedMobileOnDesktop &&
+          'flex min-h-screen items-center justify-center bg-surface-subtle p-4',
       )}
     >
       <div
         className={cn(
-          'w-full min-h-dvh pb-24 relative bg-background',
+          'relative min-h-dvh w-full bg-background pb-24',
           isForcedMobileOnDesktop &&
-            'max-w-sm rounded-[36px] border-4 border-muted shadow-2xl overflow-hidden min-h-[820px] max-h-[92vh] flex flex-col',
+            'flex max-h-[92vh] min-h-[820px] max-w-sm flex-col overflow-hidden rounded-[36px] border-4 border-border shadow-elevated',
         )}
       >
         {/* Floating switcher for desktop preview */}

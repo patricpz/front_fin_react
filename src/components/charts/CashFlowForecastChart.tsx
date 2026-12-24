@@ -37,7 +37,7 @@ export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) 
   ]
 
   return (
-    <Card className="border-0 shadow-md">
+    <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -56,7 +56,7 @@ export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) 
               size="sm"
               variant={selectedHorizon === days ? 'default' : 'outline'}
               onClick={() => setSelectedHorizon(days)}
-              className="h-7 px-2.5 text-xs"
+              className="h-8 px-3 text-xs"
             >
               {days}d
             </Button>
@@ -66,7 +66,7 @@ export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) 
 
       <CardContent className="space-y-4">
         {forecast.hasNegativeBalance && forecast.alerts.length > 0 && (
-          <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <div>
               <p className="font-semibold">Alerta de saldo negativo projetado</p>
@@ -75,31 +75,32 @@ export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) 
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {horizonSummaries.map(({ label, summary }) => {
             const isPositive = summary.projectedBalance >= 0
             return (
               <div
                 key={label}
-                className="rounded-xl border bg-muted/30 p-3"
+                className="rounded-xl border border-border/70 bg-surface-subtle p-3.5"
               >
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>Em {label}</span>
                   {summary.netChange >= 0 ? (
-                    <TrendingUp className="size-3.5 text-emerald-600" />
+                    <TrendingUp className="size-3.5 text-income" />
                   ) : (
-                    <TrendingDown className="size-3.5 text-rose-600" />
+                    <TrendingDown className="size-3.5 text-expense" />
                   )}
                 </div>
                 <p
-                  className={`mt-1 text-base font-bold ${
+                  className={`mt-1 text-base font-bold tabular-nums ${
                     isPositive ? 'text-foreground' : 'text-destructive'
                   }`}
                 >
                   {formatCurrency(summary.projectedBalance)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  +{formatCompactCurrency(summary.totalIncome)} / -{formatCompactCurrency(summary.totalExpenses)}
+                <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                  +{formatCompactCurrency(summary.totalIncome)} / -
+                  {formatCompactCurrency(summary.totalExpenses)}
                 </p>
               </div>
             )
@@ -111,39 +112,41 @@ export function CashFlowForecastChart({ forecast }: CashFlowForecastChartProps) 
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="cashFlowBalanceGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="oklch(0.55 0.17 250)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="oklch(0.55 0.17 250)" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="oklch(0.91 0.01 264)" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
               <XAxis
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
                 minTickGap={24}
-                tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 264)' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: 'oklch(0.5 0.02 264)' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
                 tickFormatter={(value) => formatCompactCurrency(Number(value))}
               />
               <Tooltip
                 formatter={(value) => [formatCurrency(Number(value)), 'Saldo projetado']}
                 labelFormatter={(label) => `Data: ${label}`}
                 contentStyle={{
+                  backgroundColor: 'var(--card)',
+                  borderColor: 'var(--border)',
                   borderRadius: '12px',
-                  border: 'none',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  boxShadow: 'var(--shadow-elevated)',
+                  color: 'var(--foreground)',
                 }}
               />
-              <ReferenceLine y={0} stroke="oklch(0.55 0.22 25)" strokeDasharray="4 4" />
+              <ReferenceLine y={0} stroke="var(--expense)" strokeDasharray="4 4" />
               <Area
                 type="monotone"
                 dataKey="balance"
                 name="Saldo projetado"
-                stroke="oklch(0.55 0.17 250)"
+                stroke="var(--primary)"
                 strokeWidth={2}
                 fill="url(#cashFlowBalanceGradient)"
               />

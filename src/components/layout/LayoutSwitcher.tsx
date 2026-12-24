@@ -20,7 +20,7 @@ export function LayoutSwitcher({ className, compact = false }: LayoutSwitcherPro
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 rounded-xl border bg-muted/50 p-1 text-xs',
+        'inline-flex items-center gap-0.5 rounded-xl border border-border/70 bg-muted/70 p-1 text-xs',
         className,
       )}
       role="group"
@@ -36,9 +36,9 @@ export function LayoutSwitcher({ className, compact = false }: LayoutSwitcherPro
             onClick={() => setMode(item.id)}
             title={`Modo ${item.label}`}
             className={cn(
-              'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all cursor-pointer',
+              'flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all duration-150',
               isActive
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-card text-foreground font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

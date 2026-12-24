@@ -15,6 +15,7 @@ export const ROUTES = {
   REPORTS: '/relatorios',
   INSTALLMENTS: '/parcelas',
   PROFILE: '/perfil',
+  FORECAST: '/previsao',
   NOTIFICATION_PREFERENCES: '/preferencias/notificacoes',
 } as const
 

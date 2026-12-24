@@ -27,7 +27,7 @@ export function AlertDialog({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4">
       <button
         type="button"
         className="absolute inset-0"
@@ -36,13 +36,14 @@ export function AlertDialog({
       />
       <div
         className={cn(
-          'relative w-full max-w-sm rounded-2xl bg-card p-6 shadow-xl',
+          'relative w-full max-w-sm rounded-t-3xl border border-border/60 bg-card p-6 shadow-elevated sm:rounded-2xl',
           'animate-in fade-in slide-in-from-bottom-4 duration-200',
         )}
       >
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-        <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border sm:hidden" />
+        <h2 className="text-lg font-bold tracking-tight text-foreground">{title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <div className="mt-6 grid grid-cols-2 gap-3 pb-[env(safe-area-inset-bottom)] sm:pb-0">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
             {cancelLabel}
           </Button>
