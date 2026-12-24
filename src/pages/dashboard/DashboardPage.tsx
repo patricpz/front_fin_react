@@ -60,23 +60,23 @@ export function DashboardPage() {
         ) : data ? (
           <>
             {/* Balance Overview Card */}
-            <Card className="overflow-hidden border-0 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg">
+            <Card className="overflow-hidden border-0 bg-gradient-to-br from-primary via-primary to-primary/80 text-primary-foreground shadow-elevated">
               <CardContent className="p-5 md:p-6">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-sm opacity-90">Saldo total</p>
-                    <p className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
+                    <p className="text-sm font-medium opacity-90">Saldo total</p>
+                    <p className="mt-1 text-3xl font-bold tracking-tight tabular-nums md:text-4xl">
                       {formatCurrency(saldoFin)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/15 p-2.5 md:p-3">
+                  <div className="rounded-2xl bg-white/15 p-2.5 backdrop-blur-xs md:p-3">
                     <Wallet className="size-6 md:size-7" />
                   </div>
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 md:grid-cols-3">
                   <div>
                     <p className="text-xs opacity-80">Saldo previsto</p>
-                    <p className="mt-0.5 text-sm font-semibold md:text-base">
+                    <p className="mt-0.5 text-sm font-semibold tabular-nums md:text-base">
                       {formatCurrency(data.projectedBalance)}
                     </p>
                   </div>
